@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pokemon Classic RPG - Ace System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #0f172a;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .pixelated { image-rendering: pixelated; }
+        
+        @keyframes bounce-slow { 
+            0%, 100% { transform: translateY(0); } 
+            50% { transform: translateY(-10px); } 
+        }
+        
+        @keyframes bobbing-player {
+            0%, 100% { transform: translateY(0) scaleX(-1); }
+            50% { transform: translateY(-8px) scaleX(-1); }
+        }
+        
+        .animate-bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
+        .animate-bobbing-player { animation: bobbing-player 2.5s ease-in-out infinite; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        
+        @keyframes throw-ball {
+            0% { transform: translate(-300px, 200px) rotate(0deg) scale(0.5); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translate(0, 0) rotate(720deg) scale(1.5); opacity: 1; }
+        }
+
+        .ball-animation {
+            animation: throw-ball 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes ball-shake {
+            0%, 100% { transform: translate(0,0) rotate(0deg) scale(1); }
+            10% { transform: translate(-6px,0) rotate(-12deg) scale(1); }
+            20% { transform: translate(6px,0) rotate(12deg) scale(1); }
+            30% { transform: translate(-5px,0) rotate(-10deg) scale(1); }
+            40% { transform: translate(5px,0) rotate(10deg) scale(1); }
+            50% { transform: translate(-4px,0) rotate(-8deg) scale(1); }
+            60% { transform: translate(4px,0) rotate(8deg) scale(1); }
+            70% { transform: translate(-3px,0) rotate(-6deg) scale(1); }
+            80% { transform: translate(3px,0) rotate(6deg) scale(1); }
+            90% { transform: translate(-2px,0) rotate(-4deg) scale(1); }
+        }
+        .ball-shake { animation: ball-shake 0.55s ease-in-out; }
+
+        .grass-tile { background-color: #10b981; background-image: radial-gradient(#059669 10%, transparent 10%); background-size: 10px 10px; }
+        .wall-tile { background-color: #334155; position: relative; }
+        .wall-tile::after { content: ''; position: absolute; inset: 4px; border: 2px solid #1e293b; border-radius: 4px; }
+        .heal-tile { background-color: #bfdbfe; }
+        .path-tile { background-color: #34d399; }
+
+        .battle-bg {
+            background: linear-gradient(to bottom, #7dd3fc 0%, #ffffff 100%);
+        }
+        
+        .legendary-glow {
+            filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.8));
+        }
+
+        .ace-border {
+            border: 4px solid #fbbf24 !important;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+        }
+        
+        .ace-tag {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: #fbbf24;
+            color: #000;
+            font-size: 8px;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .flash-red { animation: flashRed 0.3s ease-out; }
+        @keyframes flashRed { 0% { background: rgba(239, 68, 68, 0.5); } 100% { background: transparent; } }
+
+        .d-pad-btn {
+            width: 50px;
+            height: 50px;
+            background: #334155;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 0 #1e293b;
+            transition: all 0.1s;
+        }
+
+        .d-pad-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #1e293b;
+        }
+
+        @keyframes vs-fade-in {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes vs-slide-left {
+            0% { transform: translateX(-100px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes vs-slide-right {
+            0% { transform: translateX(100px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        .vs-slide-left { animation: vs-slide-left 0.6s ease-out forwards; }
+        .vs-slide-right { animation: vs-slide-right 0.6s ease-out forwards; }
+        .vs-text { animation: vs-fade-in 1s ease-out forwards; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
